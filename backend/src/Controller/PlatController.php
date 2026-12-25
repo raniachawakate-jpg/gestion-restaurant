@@ -47,7 +47,9 @@ class PlatController extends AbstractController
         $plat->setNom($data['nom']);
         $plat->setDescription($data['description'] ?? null);
         $plat->setPrix((float) $data['prix']);
-        $plat->setImage($data['image'] ?? null);
+       if (array_key_exists('image', $data)) {
+    $plat->setImage($data['image']);
+}
         $plat->setCategorie($categorie);
 
         return null;
@@ -112,7 +114,35 @@ class PlatController extends AbstractController
 
         return $this->json($this->toArray($plat));
     }
+    // IMAGE : envoyer la photo d'un plat
+    #[Route('/{id}/image', name: 'plat_image', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function uploadImage(Plat $plat, Request $request, EntityManagerInterface $em): JsonResponse
+    {
+        $fichier = $request->files->get('image');
+        if (!$fichier) {
+            return $this->json(['erreur' => 'Aucune image reçue.'], 422);
+        }
 
+        $extension = strtolower($fichier->getClientOriginalExtension());
+        if (!in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return $this->json(['erreur' => 'Format accepté : jpg, png ou webp.'], 422);
+        }
+        if ($fichier->getSize() > 3 * 1024 * 1024) {
+            return $this->json(['erreur' => 'Image trop lourde (3 Mo maximum).'], 422);
+        }
+        if (@getimagesize($fichier->getPathname()) === false) {
+            return $this->json(['erreur' => "Ce fichier n'est pas une image valide."], 422);
+        }
+
+        $dossier = $this->getParameter('kernel.project_dir') . '/public/uploads/plats';
+        $nom = 'plat-' . $plat->getId() . '-' . bin2hex(random_bytes(4)) . '.' . $extension;
+        $fichier->move($dossier, $nom);
+
+        $plat->setImage('/uploads/plats/' . $nom);
+        $em->flush();
+
+        return $this->json($this->toArray($plat));
+    }
     // DELETE : supprimer un plat
     #[Route('/{id}', name: 'plat_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     public function delete(Plat $plat, EntityManagerInterface $em): JsonResponse

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 const API = `http://${window.location.hostname}:8000/api`
+const BASE = `http://${window.location.hostname}:8000`
 
 export default function MenuClient() {
   const [parametres] = useSearchParams()
@@ -85,35 +86,54 @@ export default function MenuClient() {
   }
 
   return (
-    <div className="container py-4" style={{ maxWidth: 600, paddingBottom: 120 }}>
-      <h1 className="h3 text-center">Notre menu</h1>
-      <p className="text-center text-muted">Table {numeroTable}</p>
+    <div style={{ paddingBottom: 100 }}>
+      <header className="text-center text-white py-5 mb-4" style={{ background: 'linear-gradient(135deg, #2c2c2c, #c0392b)' }}>
+        <h1 className="h2 mb-1">Notre menu</h1>
+        <p className="mb-0">Table {numeroTable}</p>
+      </header>
 
-      {erreur && <div className="alert alert-danger">{erreur}</div>}
+      <div className="container" style={{ maxWidth: 900 }}>
+        {erreur && <div className="alert alert-danger">{erreur}</div>}
 
-      {Object.entries(parCategorie).map(([nomCategorie, liste]) => (
-        <div key={nomCategorie} className="mb-4">
-          <h2 className="h5 border-bottom pb-2">{nomCategorie}</h2>
-          {liste.map((plat) => (
-            <div className="d-flex justify-content-between align-items-center py-2" key={plat.id}>
-              <div>
-                <strong>{plat.nom}</strong>
-                <div className="text-muted small">{plat.description}</div>
-                <div>{plat.prix} DH</div>
-              </div>
-              <div className="d-flex align-items-center">
-                <button className="btn btn-outline-secondary btn-sm" onClick={() => modifierQuantite(plat, -1)}>−</button>
-                <span className="mx-3">{panier[plat.id] || 0}</span>
-                <button className="btn btn-outline-primary btn-sm" onClick={() => modifierQuantite(plat, 1)}>+</button>
-              </div>
+        {Object.entries(parCategorie).map(([nomCategorie, liste]) => (
+          <section key={nomCategorie} className="mb-5">
+            <h2 className="h4 border-bottom pb-2 mb-3">{nomCategorie}</h2>
+            <div className="row row-cols-1 row-cols-sm-2 g-3">
+              {liste.map((plat) => (
+                <div className="col" key={plat.id}>
+                  <div className="card h-100 overflow-hidden">
+                    {plat.image ? (
+                      <img
+                        src={`${BASE}${plat.image}`}
+                        alt={plat.nom}
+                        style={{ height: 170, objectFit: 'cover', width: '100%' }}
+                      />
+                    ) : (
+                      <div className="bg-light" style={{ height: 170 }} />
+                    )}
+                    <div className="card-body d-flex flex-column">
+                      <h3 className="h5 mb-1">{plat.nom}</h3>
+                      <p className="text-muted small flex-grow-1">{plat.description}</p>
+                      <div className="d-flex justify-content-between align-items-center">
+                        <strong>{plat.prix} DH</strong>
+                        <div className="d-flex align-items-center">
+                          <button className="btn btn-outline-secondary btn-sm" onClick={() => modifierQuantite(plat, -1)}>−</button>
+                          <span className="mx-3">{panier[plat.id] || 0}</span>
+                          <button className="btn btn-primary btn-sm" onClick={() => modifierQuantite(plat, 1)}>+</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      ))}
+          </section>
+        ))}
+      </div>
 
       {platsChoisis.length > 0 && (
         <div className="fixed-bottom bg-white border-top p-3">
-          <div className="container d-flex justify-content-between align-items-center" style={{ maxWidth: 600 }}>
+          <div className="container d-flex justify-content-between align-items-center" style={{ maxWidth: 900 }}>
             <strong>Total : {total} DH</strong>
             <button className="btn btn-success" onClick={envoyer}>Envoyer la commande</button>
           </div>
