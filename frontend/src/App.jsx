@@ -1,3 +1,4 @@
+import Accueil from './pages/Accueil.jsx'
 import Ticket from './pages/Ticket.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import MenuClient from './pages/MenuClient.jsx'
@@ -71,7 +72,7 @@ export default function App() {
        <Route path="/menu" element={<MenuClient />} />
         <Route path="/dashboard" element={<Protege utilisateur={utilisateur} roles={['ROLE_ADMIN']}><Dashboard /></Protege>} />
         <Route path="/ticket/:id" element={<Protege utilisateur={utilisateur} roles={['ROLE_SERVEUR', 'ROLE_ADMIN']}><Ticket /></Protege>} />
-        <Route path="/" element={<Navigate to={accueil(utilisateur)} replace />} />
+        <Route path="/" element={<Accueil monEspace={utilisateur ? accueil(utilisateur) : null} />} />
         <Route path="/commandes" element={<Protege utilisateur={utilisateur} roles={['ROLE_SERVEUR', 'ROLE_ADMIN']}><Commandes /></Protege>} />
         <Route path="/cuisine" element={<Protege utilisateur={utilisateur} roles={['ROLE_CUISINE', 'ROLE_ADMIN']}><Cuisine /></Protege>} />
         <Route path="/plats" element={<Protege utilisateur={utilisateur} roles={['ROLE_ADMIN']}><Plats /></Protege>} />

@@ -19,10 +19,11 @@ export default function MenuClient() {
       .then((reponse) => reponse.json())
       .then((donnees) => setPlats(donnees))
       .catch(() => setErreur('Impossible de charger le menu.'))
-
-    fetch(`${API}/client/tables/${numeroTable}`)
-      .then((reponse) => setTableValide(reponse.ok))
-      .catch(() => setTableValide(false))
+    if (numeroTable) {
+      fetch(`${API}/client/tables/${numeroTable}`)
+        .then((reponse) => setTableValide(reponse.ok))
+        .catch(() => setTableValide(false))
+    }
   }, [numeroTable])
 
   const modifierQuantite = (plat, difference) => {
@@ -89,7 +90,9 @@ export default function MenuClient() {
     <div style={{ paddingBottom: 100 }}>
       <header className="text-center text-white py-5 mb-4" style={{ background: 'linear-gradient(135deg, #2c2c2c, #c0392b)' }}>
         <h1 className="h2 mb-1">Notre menu</h1>
-        <p className="mb-0">Table {numeroTable}</p>
+                <p className="mb-0">
+          {numeroTable ? `Table ${numeroTable}` : 'Pour commander, scannez le QR code de votre table'}
+        </p>
       </header>
 
       <div className="container" style={{ maxWidth: 900 }}>
@@ -116,11 +119,13 @@ export default function MenuClient() {
                       <p className="text-muted small flex-grow-1">{plat.description}</p>
                       <div className="d-flex justify-content-between align-items-center">
                         <strong>{plat.prix} DH</strong>
-                        <div className="d-flex align-items-center">
-                          <button className="btn btn-outline-secondary btn-sm" onClick={() => modifierQuantite(plat, -1)}>−</button>
-                          <span className="mx-3">{panier[plat.id] || 0}</span>
-                          <button className="btn btn-primary btn-sm" onClick={() => modifierQuantite(plat, 1)}>+</button>
-                        </div>
+                                               {numeroTable && (
+                          <div className="d-flex align-items-center">
+                            <button className="btn btn-outline-secondary btn-sm" onClick={() => modifierQuantite(plat, -1)}>−</button>
+                            <span className="mx-3">{panier[plat.id] || 0}</span>
+                            <button className="btn btn-primary btn-sm" onClick={() => modifierQuantite(plat, 1)}>+</button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
